@@ -45,7 +45,14 @@ internal static class SignShapeDetector
                     maxX = System.Math.Max(maxX, x);
                     maxY = System.Math.Max(maxY, y);
                 }
-                regions.Add(new Region(outline, minX, minY, maxX - minX + 1, maxY - minY + 1));
+                int w = maxX - minX + 1;
+                int h = maxY - minY + 1;
+                double aspect = (double) w / h;
+                if (aspect < 0.33 || aspect > 3.0)
+                {
+                    continue;
+                }
+                regions.Add(new Region(outline, minX, minY, w, h));
             }
         }
 

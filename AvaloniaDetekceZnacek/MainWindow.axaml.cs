@@ -173,6 +173,12 @@ public partial class MainWindow : Window
             AllowMultiple = false
         });
 
+        if (_examples.Count == 0)
+        {
+            TestFolderLabel.Text = "0 vzorů";
+            return;
+        }
+
         var sw = System.Diagnostics.Stopwatch.StartNew();
 
         if (folders.Count == 0)
@@ -265,6 +271,8 @@ public partial class MainWindow : Window
 
             using (bitmap)
             {
+            try
+            {
             var detection = ImageProcessing.SimpleProcess(bitmap);
             var imageRow = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12 };
             imageRow.Children.Add(new Image { Source = detection.Final, Width = 240, Height = 160, Stretch = Avalonia.Media.Stretch.Uniform });
@@ -293,6 +301,13 @@ public partial class MainWindow : Window
             imageRow.Children.Add(details);
             section.Children.Add(imageRow);
             TestResultsPanel.Children.Add(section);
+            }
+            catch (Exception ex)
+            {
+                failedImages++;
+                section.Children.Add(new TextBlock { Text = $"Obrázek zpracování error: {ex.Message}", Foreground = Avalonia.Media.Brushes.Red });
+                TestResultsPanel.Children.Add(section);
+            }
             }
         }
 
