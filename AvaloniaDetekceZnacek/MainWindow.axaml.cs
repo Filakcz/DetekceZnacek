@@ -17,7 +17,18 @@ public partial class MainWindow : Window
 
 
         string examplesPath = Path.Combine(AppContext.BaseDirectory, "Vzory");
-        _examples = CropClassifier.LoadExamples(examplesPath);
+        try
+        {
+            _examples = CropClassifier.LoadExamples(examplesPath);
+            if (_examples.Count == 0)
+            {
+                StageLabel.Text = "0 vzorů, klasifikace nefunguje";
+            }
+        }
+        catch (Exception ex)
+        {
+            StageLabel.Text = $"Vzory se nenačetli: {ex.Message}";
+        }
     }
 
     private ImageProcessing.DetectionStages? _stages;
@@ -25,6 +36,8 @@ public partial class MainWindow : Window
 
     private async void OpenButton_Click(object? sender, RoutedEventArgs e)
     {
+        try
+        {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = "Vyber obrázek",
@@ -66,6 +79,16 @@ public partial class MainWindow : Window
         StageSlider.Value = 0;
         StageSlider.IsEnabled = true;
         ShowStage(0);
+        }
+
+        catch (Exception ex)
+        {
+            StageLabel.Text = $"Obrázek error: {ex.Message}";
+            ResultImage.Source = null;
+            CropPanel.Children.Clear();
+            ClassificationPanel.Children.Clear();
+            StageSlider.IsEnabled = false;
+        }
     }
 
 
@@ -142,6 +165,8 @@ public partial class MainWindow : Window
 
     private async void TestFolderButton_Click(object? sender, RoutedEventArgs e)
     {
+        try
+        {
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             Title = "Vyber složku s obrázky a Reseni.txt",
@@ -172,9 +197,20 @@ public partial class MainWindow : Window
         }
 
         var solutions = new Dictionary<string, List<string>>();
+        int lineNumber = 0;
         foreach (string line in File.ReadAllLines(solutionPath))
         {
+            lineNumber++;
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
+            }
             string[] parts = line.Split('=');
+            if (parts.Length != 2 || string.IsNullOrWhiteSpace(parts[0]))
+            {
+                TestFolderLabel.Text = $"Špatný syntax Reseni.txt na řádku {lineNumber}. Viz README";
+                return;
+            }
             List<string> values = new List<string>();
 
             string[] signs = parts[1].Split(';');
@@ -191,7 +227,7 @@ public partial class MainWindow : Window
         }
 
         List<string> imageFiles = new List<string>();
-        HashSet<string> extensions = new HashSet<string> { ".png", ".jpg", ".jpeg", ".bmp"};
+        HashSet<string> extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp"};
         
         foreach (string path in Directory.GetFiles(folderPath))
         {
@@ -201,6 +237,7 @@ public partial class MainWindow : Window
             }
         }
 
+        int failedImages = 0;
         foreach (string imagePath in imageFiles)
         {
             string imageNumber = Path.GetFileNameWithoutExtension(imagePath);
@@ -212,7 +249,22 @@ public partial class MainWindow : Window
                 continue;
             }
 
-            using var bitmap = new Bitmap(imagePath);
+            Bitmap bitmap;
+            try 
+            { 
+                bitmap = new Bitmap(imagePath);
+            }
+            catch (Exception ex)
+            {
+                failedImages++;
+                section.Children.Add(new TextBlock { Text = $"Obrázek nelze načíst: {ex.Message}", Foreground = Avalonia.Media.Brushes.Red });
+                TestResultsPanel.Children.Add(section);
+                continue;
+            }
+
+
+            using (bitmap)
+            {
             var detection = ImageProcessing.SimpleProcess(bitmap);
             var imageRow = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12 };
             imageRow.Children.Add(new Image { Source = detection.Final, Width = 240, Height = 160, Stretch = Avalonia.Media.Stretch.Uniform });
@@ -241,9 +293,23 @@ public partial class MainWindow : Window
             imageRow.Children.Add(details);
             section.Children.Add(imageRow);
             TestResultsPanel.Children.Add(section);
+            }
         }
 
 
-        TestFolderLabel.Text = $"{folderPath} - {sw.ElapsedMilliseconds} ms";
+        if (failedImages == 0)
+        {
+            TestFolderLabel.Text = $"{folderPath} - {sw.ElapsedMilliseconds} ms";
+        }
+        else
+        {
+            TestFolderLabel.Text = $"{folderPath} - {sw.ElapsedMilliseconds} ms; počet failnutých obrázků: {failedImages}";
+        }
+
+        }
+        catch (Exception ex)
+        {
+            TestFolderLabel.Text = $"Test složky error: {ex.Message}";
+        }
     }
 }

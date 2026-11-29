@@ -24,14 +24,26 @@ internal static class CropClassifier
     public static List<Example> LoadExamples(string rootDirectory)
     {
         List<Example> examples = new List<Example>();
+        if (!Directory.Exists(rootDirectory))
+        {
+            return examples;
+        }
+
         foreach (string classDirectory in Directory.GetDirectories(rootDirectory))
         {
             string label = Path.GetFileName(classDirectory);
             foreach (string imagePath in Directory.GetFiles(classDirectory))
             {
-                using var image = new Bitmap(imagePath);
-                double[] template = CreateGrayTemplate(image);
-                examples.Add(new Example(label, template, CreateHOG(template)));
+                try
+                {
+                    using var image = new Bitmap(imagePath);
+                    double[] template = CreateGrayTemplate(image);
+                    examples.Add(new Example(label, template, CreateHOG(template)));
+                }
+                catch
+                {
+
+                }
             }
         }
         return examples;
