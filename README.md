@@ -20,7 +20,8 @@ Z [GitHub Releases](https://github.com/Filakcz/DetekceZnacek/releases) se dá st
 Na Linuxu se musí použít `chmod +x DetekceZnacek` a potom `./DetekceZnacek`. 
 
 ### 2. Spuštění aplikace
-Ve stejné složce jako aplikace musí být složka `Vzory`, které obsahuje vzory dopravních značek. **Bez složky nefunguje klasifikace!**
+Ve stejné složce jako aplikace musí být složka `Vzory`, které obsahuje vzory dopravních značek. Bez složky nefunguje klasifikace! ***Složka nesmí být dvakrát vnořená! `projekt/Vzory/Vzory` by nefungovalo. Viz obrázek ***
+![Slozka](Screenshot/slozka.png)
 
 ### 3. Jeden obrázek
 Stačí nahrát obrázek (`.png`, `.jpg`, `.jpeg`, `.bmp`) v tabu `Detekce`. Sliderem jdou vidět barvy v masce a finální obrysy. Klasifikace tohoto obrázku je v dalším tabu `Klasifikace`.
