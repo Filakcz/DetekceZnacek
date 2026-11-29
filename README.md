@@ -20,10 +20,10 @@ Z [GitHub Releases](https://github.com/Filakcz/DetekceZnacek/releases) se dá st
 Na Linuxu se musí použít `chmod +x DetekceZnacek` a potom `./DetekceZnacek`. 
 
 ### 2. Spuštění aplikace
-Ve stejné složce jako aplikace musí být složka `Vzory`, které obsahuje vzory dopravních značek. **Bez složky se aplikace nespustí!**
+Ve stejné složce jako aplikace musí být složka `Vzory`, které obsahuje vzory dopravních značek. **Bez složky nefunguje klasifikace!**
 
 ### 3. Jeden obrázek
-Stačí nahrát obrázek (`.png`, `.jpg`, `.jpeg`, `.bmp`) v tabu `Detekce`. Sliderem jde vidět barvy v masce a finální obrysy. Klasifikace tohoto obrázku je v dalším tabu `Klasifikace`.
+Stačí nahrát obrázek (`.png`, `.jpg`, `.jpeg`, `.bmp`) v tabu `Detekce`. Sliderem jdou vidět barvy v masce a finální obrysy. Klasifikace tohoto obrázku je v dalším tabu `Klasifikace`.
 
 ### 4. Složka s řešením
 V tabu `Test složky` jde nahrát složka, která musí obsahovat soubor `Reseni.txt` a obrázky, které mají stejný název jako v řešení. Zpracování složky trvá několik sekund. Názorná složka je `TestFotky.zip`. Syntax řešení je následovně (+příklad):
