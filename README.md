@@ -20,7 +20,7 @@ Z [GitHub Releases](https://github.com/Filakcz/DetekceZnacek/releases) se dá st
 Na Linuxu se musí použít `chmod +x DetekceZnacek` a potom `./DetekceZnacek`. 
 
 ### 2. Spuštění aplikace
-Ve stejné složce jako aplikace musí být složka `Vzory`, které obsahuje vzory dopravních značek. Bez složky nefunguje klasifikace! ***Složka nesmí být dvakrát vnořená! `projekt/Vzory/Vzory` by nefungovalo. Viz obrázek ***
+Ve stejné složce jako aplikace musí být složka `Vzory`, které obsahuje vzory dopravních značek. Bez složky nefunguje klasifikace! ***Složka nesmí být dvakrát vnořená!*** `projekt/Vzory/Vzory` ***by nefungovalo. Viz obrázek***
 ![Slozka](Screenshot/slozka.png)
 
 ### 3. Jeden obrázek
